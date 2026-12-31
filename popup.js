@@ -1,6 +1,7 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
   triggerMode: "auto",
+  triggerKey: "none",
   skipShortChinese: true,
   autoTTS: false,
   altHover: true,
@@ -19,6 +20,7 @@ const skipShortChineseEl = document.getElementById("skipShortChinese");
 const autoTTSEl = document.getElementById("autoTTS");
 const altHoverEl = document.getElementById("altHover");
 const triggerModeEl = document.getElementById("triggerMode");
+const triggerKeyEl = document.getElementById("triggerKey");
 const themeEl = document.getElementById("theme");
 const fontSizeEl = document.getElementById("fontSize");
 const translateEngineEl = document.getElementById("translateEngine");
@@ -61,6 +63,7 @@ chrome.storage.sync.get(DEFAULT_SETTINGS, (items) => {
   autoTTSEl.checked = Boolean(items.autoTTS);
   altHoverEl.checked = Boolean(items.altHover);
   triggerModeEl.value = items.triggerMode;
+  triggerKeyEl.value = items.triggerKey || "none";
   themeEl.value = items.theme || "dark";
   applyPopupTheme(themeEl.value);
   fontSizeEl.value = items.fontSize || "md";
@@ -181,6 +184,7 @@ function saveSettings() {
     autoTTS: autoTTSEl.checked,
     altHover: altHoverEl.checked,
     triggerMode: triggerModeEl.value,
+    triggerKey: triggerKeyEl.value,
     theme: themeEl.value,
     fontSize: fontSizeEl.value,
     translateEngine: translateEngineEl.value,
@@ -195,6 +199,7 @@ skipShortChineseEl.addEventListener("change", saveSettings);
 autoTTSEl.addEventListener("change", saveSettings);
 altHoverEl.addEventListener("change", saveSettings);
 triggerModeEl.addEventListener("change", saveSettings);
+triggerKeyEl.addEventListener("change", saveSettings);
 themeEl.addEventListener("change", saveSettings);
 fontSizeEl.addEventListener("change", saveSettings);
 translateEngineEl.addEventListener("change", saveSettings);

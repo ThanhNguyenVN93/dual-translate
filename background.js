@@ -1,6 +1,7 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
   triggerMode: "auto", // "auto" | "icon"
+  triggerKey: "none", // "none" | "alt" | "ctrl" | "shift"
   skipShortChinese: true,
   autoTTS: false,
   altHover: true,
@@ -16,6 +17,7 @@ chrome.runtime.onInstalled.addListener((details) => {
     chrome.storage.sync.set({
       enabled: items.enabled ?? true,
       triggerMode: items.triggerMode ?? "auto",
+      triggerKey: items.triggerKey ?? "none",
       skipShortChinese: items.skipShortChinese ?? true,
       autoTTS: items.autoTTS ?? false,
       altHover: items.altHover ?? true,

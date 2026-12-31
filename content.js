@@ -8,6 +8,7 @@
   const DEFAULT_SETTINGS = {
     enabled: true,
     triggerMode: "auto", // "auto" | "icon"
+    triggerKey: "none", // "none" | "alt" | "ctrl" | "shift"
     skipShortChinese: true,
     autoTTS: false,
     altHover: true,
@@ -941,6 +942,9 @@
   function onMouseUp(e) {
     if (hostEl && e.composedPath().includes(hostEl)) return;
     if (isPinned) return;
+    if (settings.triggerKey === "alt" && !e.altKey) return;
+    if (settings.triggerKey === "ctrl" && !e.ctrlKey && !e.metaKey) return;
+    if (settings.triggerKey === "shift" && !e.shiftKey) return;
     clearTimeout(selectionTimer);
     selectionTimer = setTimeout(handleSelection, 120);
   }
