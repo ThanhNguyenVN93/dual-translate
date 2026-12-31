@@ -360,14 +360,30 @@
     });
   }
 
+  function positionCard(cardEl, rect) {
+    if (!cardEl || !rect) return;
+    const padding = 10;
+    const cardW = cardEl.offsetWidth || 380;
+    const cardH = cardEl.offsetHeight || 220;
+
+    const x = Math.min(Math.max(padding, rect.left), Math.max(padding, window.innerWidth - cardW - padding));
+    let y = rect.bottom + 8;
+    if (y + cardH > window.innerHeight - padding) {
+      const aboveY = rect.top - cardH - 8;
+      y = aboveY >= padding ? aboveY : Math.max(padding, window.innerHeight - cardH - padding);
+    }
+    cardEl.style.transform = "none";
+    cardEl.style.left = `${x}px`;
+    cardEl.style.top = `${y}px`;
+  }
+
   function renderLoading(rect) {
     const root = ensureHost();
-    const { x, y, preferBelow } = getSelectionCoords(rect);
-    const transform = preferBelow ? "none" : "translateY(-100%)";
+    const { x, y } = getSelectionCoords(rect);
 
     root.innerHTML = `
       ${getBaseStyles()}
-      <div class="dt-card" style="left:${x}px; top:${y}px; transform:${transform};">
+      <div class="dt-card" style="left:${x}px; top:${y}px;">
         <div class="dt-header">
           <span class="dt-badge">Đang nhận diện & dịch...</span>
           <button class="dt-head-btn dt-close" title="Đóng (Esc)">×</button>
@@ -375,6 +391,7 @@
         <div class="dt-loading">Đang tải bản dịch...</div>
       </div>
     `;
+    positionCard(root.querySelector(".dt-card"), rect);
     root.querySelector(".dt-close").addEventListener("click", removeUI);
 
     const cardEl = root.querySelector(".dt-card");
@@ -525,13 +542,12 @@
 
   function renderResult(rect, response) {
     const root = ensureHost();
-    const { x, y, preferBelow } = getSelectionCoords(rect);
-    const transform = preferBelow ? "none" : "translateY(-100%)";
+    const { x, y } = getSelectionCoords(rect);
 
     if (!response?.ok) {
       root.innerHTML = `
         ${getBaseStyles()}
-        <div class="dt-card" style="left:${x}px; top:${y}px; transform:${transform};">
+        <div class="dt-card" style="left:${x}px; top:${y}px;">
           <div class="dt-header">
             <span class="dt-badge">Lỗi dịch</span>
             <button class="dt-head-btn dt-close" title="Đóng (Esc)">×</button>
@@ -539,6 +555,7 @@
           <div class="dt-error">Không thể dịch lúc này (${escapeHtml(response?.error || "Unknown error")}).</div>
         </div>
       `;
+      positionCard(root.querySelector(".dt-card"), rect);
       root.querySelector(".dt-close").addEventListener("click", removeUI);
 
     const cardEl = root.querySelector(".dt-card");
@@ -616,7 +633,7 @@
 
     root.innerHTML = `
       ${getBaseStyles()}
-      <div class="dt-card" style="left:${x}px; top:${y}px; transform:${transform};">
+      <div class="dt-card" style="left:${x}px; top:${y}px;">
         <div class="dt-header">
           <span class="dt-badge">${escapeHtml(srcLabel)} → ${escapeHtml(targetSummary)}</span>
           <div class="dt-head-actions">
@@ -632,6 +649,7 @@
       </div>
     `;
 
+    positionCard(root.querySelector(".dt-card"), rect);
     root.querySelector(".dt-close").addEventListener("click", removeUI);
 
     const cardEl = root.querySelector(".dt-card");
