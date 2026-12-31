@@ -11,7 +11,7 @@ const DEFAULT_SETTINGS = {
   geminiApiKey: ""
 };
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
   chrome.storage.sync.get(DEFAULT_SETTINGS, (items) => {
     chrome.storage.sync.set({
       enabled: items.enabled ?? true,
@@ -34,6 +34,35 @@ chrome.runtime.onInstalled.addListener(() => {
       contexts: ["selection"]
     });
   });
+
+  // Re-inject content.js into already-open tabs so users don't need to F5
+  if (details?.reason === "install" || details?.reason === "update") {
+    chrome.tabs.query({ url: ["http://*/*", "https://*/*"] }, (tabs) => {
+      if (!Array.isArray(tabs)) return;
+      tabs.forEach((tab) => {
+        if (!tab?.id || tab.discarded) return;
+        const url = tab.url || "";
+        if (url.startsWith("https://chromewebstore.google.com") || url.startsWith("https://chrome.google.com/webstore")) {
+          return;
+        }
+        if (chrome.scripting?.executeScript) {
+          chrome.scripting
+            .executeScript({
+              target: { tabId: tab.id, allFrames: true },
+              files: ["content.js"]
+            })
+            .catch(() => {
+              // Fallback: only reload the active tab if script injection fails
+              if (tab.active) {
+                chrome.tabs.reload(tab.id).catch(() => {});
+              }
+            });
+        } else if (tab.active) {
+          chrome.tabs.reload(tab.id).catch(() => {});
+        }
+      });
+    });
+  }
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Dual Translate (EN + VI + CNZ)",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Tự nhận diện ngôn ngữ và dịch thông minh sang EN, VI, CNZ kèm Pinyin, IPA, phát âm & OCR.",
   "icons": {
     "16": "icons/icon16.png",
@@ -12,7 +12,8 @@
     "storage",
     "contextMenus",
     "activeTab",
-    "sidePanel"
+    "sidePanel",
+    "scripting"
   ],
   "side_panel": {
     "default_path": "popup.html"

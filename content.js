@@ -1,4 +1,10 @@
 (() => {
+  if (typeof window.__dualTranslateCleanup === "function") {
+    try {
+      window.__dualTranslateCleanup();
+    } catch {}
+  }
+
   const DEFAULT_SETTINGS = {
     enabled: true,
     triggerMode: "auto", // "auto" | "icon"
@@ -896,35 +902,40 @@
     });
   }
 
-  document.addEventListener("mousemove", (e) => {
-    if (!e.altKey || !settings.enabled || !settings.altHover) {
+  function onMouseMove(e) {
+    if (!e.altKey || !settings.enabled || !settings.altHover || isSiteBlocked()) {
       clearTimeout(hoverTimer);
       return;
     }
     clearTimeout(hoverTimer);
     hoverTimer = setTimeout(() => handleAltHover(e.target), 320);
-  });
+  }
 
-  document.addEventListener("mouseup", (e) => {
+  function onMouseUp(e) {
     if (hostEl && e.composedPath().includes(hostEl)) return;
     if (isPinned) return;
     clearTimeout(selectionTimer);
     selectionTimer = setTimeout(handleSelection, 120);
-  });
+  }
 
-  document.addEventListener("mousedown", (e) => {
+  function onMouseDown(e) {
     if (hostEl && e.composedPath().includes(hostEl)) return;
     if (isPinned) return;
     removeUI();
     lastSelectionText = "";
-  });
+  }
 
-  document.addEventListener("keydown", (e) => {
+  function onKeyDown(e) {
     if (e.key === "Escape") {
       removeUI();
       lastSelectionText = "";
     }
-  });
+  }
+
+  document.addEventListener("mousemove", onMouseMove);
+  document.addEventListener("mouseup", onMouseUp);
+  document.addEventListener("mousedown", onMouseDown);
+  document.addEventListener("keydown", onKeyDown);
 
   function startCropOverlay() {
     if (window.top !== window.self) return;
@@ -1036,7 +1047,7 @@
     });
   }
 
-  chrome.runtime.onMessage.addListener((msg) => {
+  function onRuntimeMessage(msg) {
     if (msg?.action === "contextTranslate" && msg.text) {
       const sel = window.getSelection();
       let rect = { left: 40, top: 40, right: 200, bottom: 80, width: 160, height: 40 };
@@ -1048,5 +1059,25 @@
     } else if (msg?.action === "startCropOCR") {
       startCropOverlay();
     }
-  });
+  }
+
+  chrome.runtime.onMessage.addListener(onRuntimeMessage);
+
+  window.__dualTranslateCleanup = () => {
+    clearTimeout(selectionTimer);
+    clearTimeout(hoverTimer);
+    removeUI();
+    if (hostEl && hostEl.parentNode) {
+      hostEl.parentNode.removeChild(hostEl);
+    }
+    document.removeEventListener("mousemove", onMouseMove);
+    document.removeEventListener("mouseup", onMouseUp);
+    document.removeEventListener("mousedown", onMouseDown);
+    document.removeEventListener("keydown", onKeyDown);
+    if (isContextValid()) {
+      try {
+        chrome.runtime.onMessage.removeListener(onRuntimeMessage);
+      } catch {}
+    }
+  };
 })();
