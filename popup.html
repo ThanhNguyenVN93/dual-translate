@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dual Translate</title>
+  <style>
+    :root {
+      --bg: #18181b;
+      --fg: #f4f4f5;
+      --muted: #a1a1aa;
+      --hint: #71717a;
+      --input-bg: #27272a;
+      --border: rgba(255,255,255,0.16);
+      --divider: rgba(255,255,255,0.1);
+      --row-bg: rgba(255,255,255,0.04);
+      --btn-bg: rgba(255,255,255,0.08);
+      --btn-hover: rgba(255,255,255,0.16);
+      --pinyin: #fcd34d;
+      --en-color: #60a5fa;
+      --vi-color: #34d399;
+      --zh-color: #fbbf24;
+    }
+    body.light {
+      --bg: #ffffff;
+      --fg: #18181b;
+      --muted: #52525b;
+      --hint: #71717a;
+      --input-bg: #f4f4f5;
+      --border: rgba(0,0,0,0.16);
+      --divider: rgba(0,0,0,0.1);
+      --row-bg: rgba(0,0,0,0.04);
+      --btn-bg: rgba(0,0,0,0.06);
+      --btn-hover: rgba(0,0,0,0.12);
+      --pinyin: #b45309;
+      --en-color: #2563eb;
+      --vi-color: #059669;
+      --zh-color: #d97706;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-width: 340px;
+      width: 100%;
+      margin: 0;
+      padding: 12px 14px;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 13px;
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .quick-box {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--divider);
+    }
+    textarea {
+      width: 100%;
+      height: 58px;
+      resize: vertical;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--fg);
+      font-size: 13px;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: #60a5fa;
+    }
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      gap: 6px;
+    }
+    .btn-ocr {
+      background: var(--btn-bg);
+      color: var(--fg);
+      border: none;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .btn-ocr:hover { background: var(--btn-hover); }
+    .hint {
+      font-size: 11px;
+      color: var(--hint);
+    }
+    .btn-primary {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #2563eb; }
+    .quick-result {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .qr-row {
+      background: var(--row-bg);
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+    .qr-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .qr-head.en { color: var(--en-color); }
+    .qr-head.vi { color: var(--vi-color); }
+    .qr-head.zh { color: var(--zh-color); }
+    .qr-speak {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 1px 4px;
+    }
+    .qr-speak:hover { color: var(--fg); }
+    .qr-pinyin {
+      font-size: 11.5px;
+      color: var(--pinyin);
+      margin-top: 2px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--row-bg);
+      margin-bottom: 6px;
+      font-size: 12.5px;
+    }
+    input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #34d399;
+      cursor: pointer;
+    }
+    .field {
+      margin: 8px 0 10px;
+    }
+    label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--fg);
+      font-size: 12.5px;
+    }
+    .vocab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+      font-size: 12px;
+    }
+    .vocab-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-sm {
+      background: var(--btn-bg);
+      color: var(--fg);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .btn-sm:hover { background: var(--btn-hover); }
+    .btn-sm.danger:hover { background: rgba(239,68,68,0.25); color: #ef4444; }
+    .status {
+      font-size: 11px;
+      color: var(--vi-color);
+    }
+    .vocab-list {
+      display: none;
+      margin-top: 8px;
+      max-height: 160px;
+      overflow-y: auto;
+      border-top: 1px solid var(--divider);
+      padding-top: 6px;
+    }
+    .vocab-list.open {
+      display: block;
+    }
+    .vocab-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      background: var(--row-bg);
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+    .vocab-item-text {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+    .vocab-item-sub {
+      color: var(--pinyin);
+      font-size: 11px;
+    }
+    .vocab-del {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 4px;
+      font-size: 13px;
+    }
+    .vocab-del:hover { color: #ef4444; }
+    .flashcard {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(59,130,246,0.08);
+      border: 1px solid rgba(59,130,246,0.28);
+    }
+    .flashcard.open { display: block; }
+    .fc-q { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .fc-py { font-size: 12px; color: var(--pinyin); margin-bottom: 6px; }
+    .fc-a { font-size: 12.5px; color: var(--vi-color); margin-bottom: 8px; display: none; }
+    .fc-a.shown { display: block; }
+    .fc-btns { display: flex; gap: 6px; }
+    .api-input {
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--fg);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="title">
+    <span>🌐 Dual Translate</span>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span class="status" id="status"></span>
+      <button class="btn-sm" id="sidePanelBtn" title="Mở cố định ở thanh bên (Side Panel)">◫ Side Panel</button>
+    </div>
+  </div>
+
+  <div class="quick-box">
+    <textarea id="quickInput" placeholder="Gõ hoặc dán câu cần dịch (VI / EN / CN)..."></textarea>
+    <div class="quick-actions">
+      <button class="btn-ocr" id="ocrCropBtn" title="Chụp vùng ảnh trên trang web để dịch">📷 Chụp ảnh dịch</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="hint">Ctrl+Enter</span>
+        <button class="btn-primary" id="quickTranslateBtn">Dịch</button>
+      </div>
+    </div>
+    <div class="quick-result" id="quickResult"></div>
+  </div>
+
+  <div class="toggle-row">
+    <span>Bật dịch khi bôi đen</span>
+    <input type="checkbox" id="enabled" />
+  </div>
+  <div class="toggle-row" id="siteBlockRow" style="display:none;">
+    <span id="siteBlockLabel" style="font-size:12px;">Tắt tự động trên trang này</span>
+    <input type="checkbox" id="siteBlocked" />
+  </div>
+  <div class="toggle-row">
+    <span>Nhường Hanzii (bỏ qua 1–2 chữ Hán)</span>
+    <input type="checkbox" id="skipShortChinese" />
+  </div>
+  <div class="toggle-row">
+    <span>Tự động đọc tiếng Trung (Auto-TTS)</span>
+    <input type="checkbox" id="autoTTS" />
+  </div>
+  <div class="toggle-row">
+    <span>Giữ Alt + rê chuột dịch đoạn văn</span>
+    <input type="checkbox" id="altHover" />
+  </div>
+
+  <div class="field">
+    <label for="triggerMode">Chế độ hiển thị khi bôi đen</label>
+    <select id="triggerMode">
+      <option value="auto">Tự động hiện khung dịch luôn</option>
+      <option value="icon">Hiện nút nhỏ, bấm vào mới dịch</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="theme">Giao diện khung dịch</label>
+    <select id="theme">
+      <option value="dark">Tối (Dark)</option>
+      <option value="light">Sáng (Light)</option>
+      <option value="auto">Tự động theo hệ thống</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="fontSize">Cỡ chữ khung dịch</label>
+    <select id="fontSize">
+      <option value="sm">Nhỏ</option>
+      <option value="md">Vừa (Mặc định)</option>
+      <option value="lg">Lớn</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="translateEngine">Nguồn dịch</label>
+    <select id="translateEngine">
+      <option value="google">Google Translate (Tự động dự phòng Gemini)</option>
+      <option value="gemini">Gemini AI (Dùng API Key riêng)</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="geminiApiKey">Gemini API Key (cho ✨, 📷 OCR & dự phòng)</label>
+    <input type="password" class="api-input" id="geminiApiKey" placeholder="Dán key từ aistudio.google.com..." />
+  </div>
+
+  <div class="vocab-bar">
+    <span id="vocabCount">Đã lưu: 0</span>
+    <div class="vocab-btns">
+      <button class="btn-sm" id="historyBtn">Lịch sử</button>
+      <button class="btn-sm" id="quizBtn">Ôn tập</button>
+      <button class="btn-sm" id="toggleVocabBtn">Xem</button>
+      <button class="btn-sm" id="exportCsvBtn">CSV</button>
+      <button class="btn-sm" id="exportJsonBtn" title="Sao lưu JSON">JSON</button>
+      <button class="btn-sm" id="importJsonBtn" title="Khôi phục từ JSON">Nhập</button>
+      <button class="btn-sm danger" id="clearVocabBtn">Xóa</button>
+    </div>
+  </div>
+  <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+  <div class="vocab-list" id="historyList"></div>
+  <div class="flashcard" id="flashcard"></div>
+  <div class="vocab-list" id="vocabList"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
