@@ -159,7 +159,7 @@ async function translateWithGemini(text, apiKey) {
     `Return ONLY valid JSON with exact keys: {"detectedLang":"...","en":"...","vi":"...","zh":"...","pinyin":"..."}\n` +
     `Text: ${JSON.stringify(text)}`;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -347,7 +347,7 @@ async function explainWithGemini(text, apiKey) {
     `Giải thích ngắn gọn bằng tiếng Việt cho người học Anh-Trung-Việt về câu/từ sau: "${text}".\n` +
     `Gồm 3 ý súc tích:\n1. Nghĩa tự nhiên & sắc thái\n2. Ngữ pháp / cấu trúc đáng chú ý\n3. Từ khóa hoặc cách dùng tương đương (nếu có).`;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -374,7 +374,7 @@ async function ocrWithGemini(imageBase64, apiKey) {
     throw new Error("Chưa nhập Gemini API Key (mở icon extension để dán key miễn phí).");
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

@@ -199,6 +199,11 @@ themeEl.addEventListener("change", saveSettings);
 fontSizeEl.addEventListener("change", saveSettings);
 translateEngineEl.addEventListener("change", saveSettings);
 geminiApiKeyEl.addEventListener("change", saveSettings);
+let keyTimer = null;
+geminiApiKeyEl.addEventListener("input", () => {
+  clearTimeout(keyTimer);
+  keyTimer = setTimeout(saveSettings, 250);
+});
 
 siteBlockedEl.addEventListener("change", () => {
   if (!currentHost) return;
