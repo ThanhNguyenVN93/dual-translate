@@ -159,6 +159,15 @@
     return false;
   }
 
+  function formatAiMarkdown(str) {
+    return escapeHtml(str)
+      .replace(/^###\s+(.+)$/gm, '<div style="font-weight:700;margin:6px 0 2px;color:#c4b5fd;">$1</div>')
+      .replace(/^---\s*$/gm, '<hr style="border:none;border-top:1px solid rgba(139,92,246,0.28);margin:6px 0;">')
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|\s)\*([^*\n]+)\*/g, "$1<em>$2</em>")
+      .replace(/^\s*\*\s+/gm, "• ");
+  }
+
   function getBaseStyles() {
     const light = isLightTheme();
     const bg = light ? "#ffffff" : "#18181b";
@@ -745,7 +754,7 @@
             )}</div>`;
             return;
           }
-          aiSlot.innerHTML = `<div class="dt-ai-box">${escapeHtml(aiRes.explanation)}</div>`;
+          aiSlot.innerHTML = `<div class="dt-ai-box">${formatAiMarkdown(aiRes.explanation)}</div>`;
         }
       );
     });
